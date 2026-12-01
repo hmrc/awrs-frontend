@@ -36,10 +36,10 @@ class CacheEncryptionISpec extends IntegrationSpec with S4LStub with Matchers wi
   private val data = Json.obj("email" -> "test@example.com", "telephone" -> "01234567890")
 
   override def beforeEach(): Unit = {
-    super.beforeEach()
     await(shortLivedCacheRepository.deleteById(utr))
     await(apiShortLivedCacheRepository.deleteById(utr))
     clearSessionCache()
+    super.beforeEach()
   }
 
   private def rawStoredValue(collectionName: String, id: String, dataKey: String): JsValue = {
