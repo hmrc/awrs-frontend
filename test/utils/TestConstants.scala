@@ -16,58 +16,29 @@
 
 package utils
 
-import scala.util.Random
 import java.time.LocalDate
-import uk.gov.hmrc.domain.{Generator, SaUtr, SaUtrGenerator}
-
-import scala.annotation.tailrec
 
 object TestConstants {
 
   // We only want one test nino and utr throughout, therefore assign a value in the object declaration
-  lazy val testNino: String = new Generator().nextNino.nino
-  lazy val testUtr: String = new SaUtrGenerator().nextSaUtr.utr
-  val prefixedLowerCaseUTR: SaUtr = SaUtr("abc123451235")
-  val prefixedCapsUTR: SaUtr = SaUtr("ABC123451235")
-  lazy val testVrn: String = genRandNumString(9)
-  lazy val testCrn: String = s"1${genRandNumString(7)}"
-  val shortCRN = "2134567"
+  val testNino: String = "MP144272A"
+  val testUtr: String = "6000031792"
+  val prefixedLowerCaseUTR: String = "abc123451235"
+  val testVrn: String = "123456789"
+  val testCrn: String = s"12345678"
   val alphaNumCRN = "AB123456"
-  lazy val testNonMatchingUtr: String = new SaUtrGenerator().nextSaUtr.utr
-  lazy val testAWRSUtr: String = "XNAW" + genRandNumString(11)
-  lazy val testCTUtr: String = genRandNumString(12)
-  lazy val testOrg = "testOrg"
-  //  lazy val testNino = new Generator().nextNino.nino
-  //  lazy val testUtr = new SaUtrGenerator().nextSaUtr.utr
-  lazy val testPassportNo: String = "1" * 20
-  lazy val testNationalId: String = "1" * 20
-  lazy val testGrpJoinDate: String = LocalDate.now().toString
-  lazy val testRefNo = "DummmyRef"
-  lazy val testPostcode: String = genPostCode
-  lazy val testEmail = "email@email.com"
-  lazy val testTradingName = "North East Wines"
-  lazy val testUserName = "joe bloggs"
-  lazy val testWelshChars = "ôéàëŵŷáîïâêûü"
-
-  // a hacky method to generate a post code by testing a probable post code against the regex
-  @tailrec
-  def genPostCode: String = {
-    // function used to create a random string using only values within a specified char set
-    def randomString(length: Int, chars: Seq[Char]): String = {
-      val tmpList = List.range(0, length)
-      val charList = tmpList.map { _ => chars(Random.nextInt(chars.length)) }
-      charList.mkString
-    }
-
-    // this generates: ^[A-Z]{2}[0-9][0-9]? [0-9][A-Z]{2}$
-    val probablePostCode: String = randomString(2, 'A' to 'Z') + Random.nextInt(99).toString + ' ' + Random.nextInt(9).toString + randomString(2, 'A' to 'Z')
-
-    probablePostCode.matches(AwrsValidator.postcodeRegex) match {
-      case true => probablePostCode
-      case false => genPostCode
-    }
-  }
-
-  def genRandNumString(length: Int): String = Random.nextInt(9).toString * length
+  val testNonMatchingUtr: String = "5000592655"
+  val testAWRSUtr: String = "XNAW12345678910"
+  val testCTUtr: String = "123456789101"
+  val testOrg = "testOrg"
+  val testPassportNo: String = "1" * 20
+  val testNationalId: String = "1" * 20
+  val testGrpJoinDate: String = LocalDate.of(2026,2,4).toString
+  val testRefNo = "DummmyRef"
+  val testPostcode: String = "TY67 5HF"
+  val testEmail = "email@email.com"
+  val testTradingName = "North East Wines"
+  val testUserName = "joe bloggs"
+  val testWelshChars = "ôéàëŵŷáîïâêûü"
 
 }
