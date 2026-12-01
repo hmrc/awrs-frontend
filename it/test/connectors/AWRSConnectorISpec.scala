@@ -57,7 +57,6 @@ class AWRSConnectorISpec extends IntegrationSpec with Injecting with Matchers {
   lazy val subscribeFailureResponseJson: JsValue = Json.parse( """{"status" : "Error occurred"}""")
   lazy val subscribeFailureDesValResponse: JsValue = Json.parse( """{"reason": "Your submission contains one or more errors"}""")
   lazy val subscribeFailureGovGateResponse: JsValue = Json.parse( """{"hostname":"government-gateway-admin", "reason": "Some other reason"}""")
-  lazy val subscribeFailureDupSubsResponse: JsValue = Json.parse( """{"reason": "Business Partner already has an active AWRS subscription"}""")
   lazy val subscribeFailurePendingDeregResponse: JsValue = Json.parse( """{"reason": "You cannot submit new application whilst previous one is Under Appeal/Review or being Deregistered"}""")
   lazy val subscribeSuccessResponseJson: JsValue = Json.toJson(subscribeSuccessResponse)
   lazy val acceptedResponseJson: JsValue = Json.toJson(subscribeAcceptedResponse)
@@ -123,11 +122,19 @@ class AWRSConnectorISpec extends IntegrationSpec with Injecting with Matchers {
       verifySubmitData()
     }
 
-    "return status as BAD_REQUEST and throw DuplicateSubscriptionException, for unsuccessful subscription" in {
-      stubbedPost("/awrs/send-data", BAD_REQUEST, subscribeFailureDupSubsResponse.toString())
+    "return status as CONFLICT and throw DuplicateSubscriptionException, for unsuccessful subscription" in {
+      lazy val ErrorResponse422code007: JsValue = Json.parse("""{
+                                                                          |  "errors": {
+                                                                          |    "processingDate": "2025-12-02T13:14:41Z",
+                                                                          |    "code": "007",
+                                                                          |    "text": "Business Partner already has an active AWRS Subscription"
+                                                                          |  }
+                                                                          |}
+                                                                          |""".stripMargin)
+      stubbedPost("/awrs/send-data", CONFLICT, ErrorResponse422code007.toString())
       val result = connector.submitAWRSData(api4SOPJson)
       val thrown = the[DuplicateSubscriptionException] thrownBy await(result)
-      thrown.getMessage mustBe "This subscription already exists"
+      thrown.getMessage mustBe s"Conflict: $ErrorResponse422code007"
       verifySubmitData()
     }
 
