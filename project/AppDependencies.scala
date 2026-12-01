@@ -21,14 +21,14 @@ private object AppDependencies {
 
   private val bootstrapPlayVersion = "10.9.0"
   private val hmrcMongoVersion     = "2.14.0"
-  val mockitoVersion               = "5.24.0"
+  val mockitoVersion               = "5.25.0"
 
   val compile: Seq[ModuleID] = Seq(
     ws,
     "uk.gov.hmrc"           %% "bootstrap-frontend-play-30" % bootstrapPlayVersion,
     "uk.gov.hmrc"           %% "play-partials-play-30"      % "10.2.0", // includes code for retrieving partials, e.g. the Help with this page form
     "com.yahoo.platform.yui" % "yuicompressor"              % "2.4.8",
-    "uk.gov.hmrc"           %% "play-frontend-hmrc-play-30" % "13.17.0",
+    "uk.gov.hmrc"           %% "play-frontend-hmrc-play-30" % "13.18.0",
     "commons-codec"          % "commons-codec"              % "1.23.0",
     "com.googlecode.htmlcompressor" % "htmlcompressor"     % "1.5.2",
     "uk.gov.hmrc.mongo"            %% "hmrc-mongo-play-30" % hmrcMongoVersion
