@@ -128,7 +128,7 @@ class ApplicationDeclarationController @Inject()(enrolService: EnrolService,
 
           }.recover {
             case _: DESValidationException => InternalServerError(applicationConfig.templateError(request.messages("awrs.application_des_validation.title"), request.messages("awrs.application_des_validation.heading"), request.messages("awrs.application_des_validation.message")))
-            case _: DuplicateSubscriptionException => InternalServerError(applicationConfig.templateError(request.messages("awrs.application_duplicate_request.title"), request.messages("awrs.application_duplicate_request.heading"), request.messages("awrs.application_duplicate_request.message")))
+            case _: DuplicateSubscriptionException => Conflict(applicationConfig.templateError(request.messages("awrs.application_duplicate_request.title"), request.messages("awrs.application_duplicate_request.heading"), request.messages("awrs.application_duplicate_request.message")))
             case _: PendingDeregistrationException => InternalServerError(applicationConfig.templateError(request.messages("awrs.application_pending_deregistration.title"), request.messages("awrs.application_pending_deregistration.heading"), request.messages("awrs.application_pending_deregistration.message")))
             case _: GovernmentGatewayException => InternalServerError(applicationConfig.templateError(request.messages("awrs.application_government_gateway_error.title"), request.messages("awrs.application_government_gateway_error.heading"), request.messages("awrs.application_government_gateway_error.message")))
             case error =>

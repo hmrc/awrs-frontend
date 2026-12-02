@@ -47,7 +47,6 @@ class AWRSConnector @Inject()(http: HttpClientV2,
   lazy val approvedInfo = ""
   val validationPattern: Regex = "(^.*submission contains one or more errors.*$)".r
   val ggFailurePattern: Regex = "(^.*government-gateway-admin.*$)".r
-  val duplicateFailurePattern: Regex = "(^.*already has an active AWRS.*$)".r
   val deregFailurePattern: Regex = "(^.*whilst previous one is Under Appeal/Review or being Deregistered.*$)".r
 
   def submitAWRSData(fileData: JsValue)
@@ -71,6 +70,11 @@ class AWRSConnector @Inject()(http: HttpClientV2,
             warn(s"[$auditAPI4TxName - $businessName, $legalEntityType ] - The remote endpoint has indicated that no data can be found ## ")
             debug(s"[$auditAPI4TxName - $businessName, $legalEntityType ] - Request Json ## $fileData")
             throw new NotFoundException("URL not found")
+          case 409 =>
+            audit(auditAPI4TxName, Map("businessName" -> businessName, "legalEntityType" -> legalEntityType, "requestJson" -> fileData.toString()), eventTypeNotFound)
+            warn(s"[$auditAPI4TxName - $businessName, $legalEntityType ] - The remote endpoint has indicated that there already is active AWRS subscription or application  ## "+ response.body.toString)
+            debug(s"[$auditAPI4TxName - $businessName, $legalEntityType ] - Request Json ## $fileData")
+            throw new DuplicateSubscriptionException("Conflict: " + response.body.toString)
           case 503 /*SERVICE_UNAVAILABLE*/ =>
             warn(s"[$auditAPI4TxName - $businessName, $legalEntityType ] - WSO2 is currently experiencing problems that require live service intervention")
             debug(s"[$auditAPI4TxName - $businessName, $legalEntityType ] - Request Json ## $fileData")
@@ -83,7 +87,6 @@ class AWRSConnector @Inject()(http: HttpClientV2,
                 debug(s"[$auditAPI4TxName - $businessName, $legalEntityType ] - Request Json ## $fileData")
                 throw new DESValidationException("Validation against schema failed")
               case ggFailurePattern(_) => throw new GovernmentGatewayException("There was a problem with the admin service")
-              case duplicateFailurePattern(_) => throw new DuplicateSubscriptionException("This subscription already exists")
               case deregFailurePattern(_) => throw new PendingDeregistrationException("You cannot submit a new application while your cancelled application is still pending")
               case _ => throw new BadRequestException("Bad Request: " + response.body.toString)
             }
