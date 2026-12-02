@@ -574,7 +574,7 @@ class ApplicationServiceTest extends AwrsUnitTestTraits
               newBusiness = Some(newAWBusiness())
             )
           val testPartnershipBusinessRegDetails =
-            testBusinessRegistrationDetails(legalEntity = entityType.legalEntity, doYouHaveVRN = "Yes", vrn = testVrn, doYouHaveUTR = "Yes", utr = prefixedLowerCaseUTR.toString())
+            testBusinessRegistrationDetails(legalEntity = entityType.legalEntity, doYouHaveVRN = "Yes", vrn = testVrn, doYouHaveUTR = "Yes", utr = prefixedLowerCaseUTR)
 
           val result =
             testApplicationService.getModifiedSubscriptionType(
