@@ -42,6 +42,7 @@ import org.jsoup.Jsoup
 import org.mockito.ArgumentMatchers
 import org.mockito.Mockito.*
 import play.api.i18n.Messages
+import play.api.libs.json.{JsValue, Json}
 import play.api.mvc.{AnyContentAsEmpty, AnyContentAsFormUrlEncoded, Result}
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
@@ -126,9 +127,19 @@ class ApplicationDeclarationControllerTest extends AwrsUnitTestTraits
     }
 
     "show error page if a DuplicateSubscriptionException is encountered" in {
-      saveWithException(testRequest(testApplicationDeclarationTrue), DuplicateSubscriptionException("This subscription already exists")) { result =>
+      lazy val ErrorResponse422code007: JsValue = Json.parse("""{
+                                                               |  "errors": {
+                                                               |    "processingDate": "2025-12-02T13:14:41Z",
+                                                               |    "code": "007",
+                                                               |    "text": "Business Partner already has an active AWRS Subscription"
+                                                               |  }
+                                                               |}
+                                                               |""".stripMargin)
+      saveWithException(testRequest(testApplicationDeclarationTrue), DuplicateSubscriptionException(s"Conflict: $ErrorResponse422code007")) { result =>
         val document = Jsoup.parse(contentAsString(result))
+        status(result) must be(CONFLICT)
         document.getElementsByClass("govuk-heading-xl").text() must include(Messages("awrs.application_duplicate_request.heading"))
+        document.getElementsByClass("govuk-body").text() must include(Messages("awrs.application_duplicate_request.message"))
       }
     }
 
