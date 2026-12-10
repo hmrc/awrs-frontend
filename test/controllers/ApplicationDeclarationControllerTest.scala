@@ -137,6 +137,7 @@ class ApplicationDeclarationControllerTest extends AwrsUnitTestTraits
                                                                |""".stripMargin)
       saveWithException(testRequest(testApplicationDeclarationTrue), DuplicateSubscriptionException(s"Conflict: $ErrorResponse422code007")) { result =>
         val document = Jsoup.parse(contentAsString(result))
+        status(result) must be(CONFLICT)
         document.getElementsByClass("govuk-heading-xl").text() must include(Messages("awrs.application_duplicate_request.heading"))
         document.getElementsByClass("govuk-body").text() must include(Messages("awrs.application_duplicate_request.message"))
       }
