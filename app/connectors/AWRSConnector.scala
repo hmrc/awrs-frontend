@@ -1,5 +1,5 @@
 /*
- * Copyright 2023 HM Revenue & Customs
+ * Copyright 2026 HM Revenue & Customs
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,7 +19,7 @@ package connectors
 import audit.Auditable
 import config.ApplicationConfig
 import controllers.auth.StandardAuthRetrievals
-import exceptions.{DESValidationException, DuplicateSubscriptionException, GovernmentGatewayException, PendingDeregistrationException}
+import exceptions.{HIPValidationException, DuplicateSubscriptionException, GovernmentGatewayException, PendingDeregistrationException}
 import models.FormBundleStatus.Approved
 import models.StatusContactType.{MindedToReject, MindedToRevoke}
 import models._
@@ -85,7 +85,7 @@ class AWRSConnector @Inject()(http: HttpClientV2,
                 audit(auditAPI4TxName, Map("businessName" -> businessName, "legalEntityType" -> legalEntityType, "requestJson" -> fileData.toString()), eventTypeBadRequest)
                 warn(s"[$auditAPI4TxName - $businessName, $legalEntityType ] - Bad Request \n API4 Request Json From Frontend ## ")
                 debug(s"[$auditAPI4TxName - $businessName, $legalEntityType ] - Request Json ## $fileData")
-                throw new DESValidationException("Validation against schema failed")
+                throw new HIPValidationException("Validation against schema failed")
               case ggFailurePattern(_) => throw new GovernmentGatewayException("There was a problem with the admin service")
               case deregFailurePattern(_) => throw new PendingDeregistrationException("You cannot submit a new application while your cancelled application is still pending")
               case _ => throw new BadRequestException("Bad Request: " + response.body.toString)
@@ -137,7 +137,7 @@ class AWRSConnector @Inject()(http: HttpClientV2,
               case validationPattern(_) =>
                 audit(auditAPI3TxName, Map("businessName" -> businessName, "legalEntityType" -> legalEntityType, "requestJson" -> updateRegistrationDetailsJsonRequest.toString()), eventTypeBadRequest)
                 warn(s"[$auditAPI3TxName - $businessName, $legalEntityType ] - Bad Request \n API3 Request Json From Frontend ## ")
-                throw new DESValidationException("Validation against schema failed")
+                throw new HIPValidationException("Validation against schema failed")
               case _ => throw new BadRequestException(s"[$auditAPI3TxName] - The Submission has not passed validation")
             }
           case 404 =>
@@ -186,7 +186,7 @@ class AWRSConnector @Inject()(http: HttpClientV2,
               case validationPattern(_) =>
                 audit(auditAPI6TxName, Map("awrsRefNo" -> awrsRefNo.toString(), "businessName" -> businessName, "legalEntityType" -> legalEntityType, "requestJson" -> fileData.toString()), eventTypeBadRequest)
                 warn(s"[$auditAPI6TxName - $awrsRefNo, $businessName, $legalEntityType ] - Bad Request \n API6 Request Json From Frontend ## ")
-                throw new DESValidationException("Validation against schema failed")
+                throw new HIPValidationException("Validation against schema failed")
               case _ =>
                 audit(auditAPI6TxName, Map("awrsRefNo" -> awrsRefNo.toString(), "businessName" -> businessName, "legalEntityType" -> legalEntityType, "requestJson" -> fileData.toString()), eventTypeBadRequest)
                 throw new BadRequestException(s"[$auditAPI6TxName] - The Submission has not passed validation")
@@ -224,7 +224,7 @@ class AWRSConnector @Inject()(http: HttpClientV2,
             warn(s"[$auditAPI5TxName - $awrsRefNo ] - Unsuccessful return of data")
             throw new ServiceUnavailableException("Dependant systems are currently not responding")
           case 400 =>
-            warn(s"[$auditAPI5TxName - $awrsRefNo ] - Bad Request \n API5 Response fron DES ##" + response.body)
+            warn(s"[$auditAPI5TxName - $awrsRefNo ] - Bad Request \n API5 Subscription Display Response ##" + response.body)
             throw new BadRequestException("The Submission has not passed validation")
           case 500 =>
             warn(s"[$auditAPI5TxName - $awrsRefNo ] - WSO2 is currently experiencing problems that require live service intervention")
