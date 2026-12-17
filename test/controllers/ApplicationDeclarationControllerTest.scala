@@ -1,5 +1,5 @@
 /*
- * Copyright 2023 HM Revenue & Customs
+ * Copyright 2026 HM Revenue & Customs
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -112,8 +112,8 @@ class ApplicationDeclarationControllerTest extends AwrsUnitTestTraits
       }
     }
 
-    "show error page if a DES Validation Exception is encountered" in {
-      saveWithException(testRequest(testApplicationDeclarationTrue), DESValidationException("Validation against schema failed")) { result =>
+    "show error page if a HIP Validation Exception is encountered" in {
+      saveWithException(testRequest(testApplicationDeclarationTrue), HIPValidationException("Validation against schema failed")) { result =>
         await(result)
         status(result) mustBe 500
       }
@@ -293,7 +293,7 @@ class ApplicationDeclarationControllerTest extends AwrsUnitTestTraits
     setupMockSave4LaterServiceWithOnly(fetchAll = createCacheMap("SOP"), fetchBusinessCustomerDetails = testReviewDetails, fetchBusinessRegistrationDetails = testBusinessRegistrationDetails("SOP"))
     setupMockKeyStoreServiceOnlySaveFunctions()
     exception match {
-      case _:DESValidationException => setAuthMocks(mockAccountUtils = Some(mockAccountUtils))
+      case _:HIPValidationException => setAuthMocks(mockAccountUtils = Some(mockAccountUtils))
       case _ => setAuthMocks(
         authResult = Future.successful(new ~(new ~( new ~(Enrolments(Set(Enrolment("IR-CT", Seq(EnrolmentIdentifier("utr", "0123456")), "activated"))), Some(AffinityGroup.Organisation)), Credentials("fakeCredID", "type")), Some(User))),
         mockAccountUtils = Some(mockAccountUtils)

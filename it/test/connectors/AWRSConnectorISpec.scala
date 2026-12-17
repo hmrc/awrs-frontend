@@ -1,5 +1,5 @@
 /*
- * Copyright 2023 HM Revenue & Customs
+ * Copyright 2026 HM Revenue & Customs
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,7 +18,7 @@ package connectors
 
 import com.github.tomakehurst.wiremock.client.WireMock.{postRequestedFor, putRequestedFor, urlMatching}
 import controllers.auth.StandardAuthRetrievals
-import exceptions.{DESValidationException, DuplicateSubscriptionException, GovernmentGatewayException, PendingDeregistrationException}
+import exceptions.{HIPValidationException, DuplicateSubscriptionException, GovernmentGatewayException, PendingDeregistrationException}
 import models.FormBundleStatus.Pending
 import models.StatusContactType.MindedToReject
 import models.*
@@ -55,7 +55,7 @@ class AWRSConnectorISpec extends IntegrationSpec with Injecting with Matchers {
   lazy val internalServerErrorResponse: JsValue = Json.parse( """{"reason": "WSO2 is currently experiencing problems that require live service intervention"}""")
   lazy val forbiddenResponse: JsValue = Json.parse( """{"reason": "ETMP has returned a error code003 with a status of NOT_OK - record is not editable"}""")
   lazy val subscribeFailureResponseJson: JsValue = Json.parse( """{"status" : "Error occurred"}""")
-  lazy val subscribeFailureDesValResponse: JsValue = Json.parse( """{"reason": "Your submission contains one or more errors"}""")
+  lazy val subscribeFailureHipValResponse: JsValue = Json.parse( """{"reason": "Your submission contains one or more errors"}""")
   lazy val subscribeFailureGovGateResponse: JsValue = Json.parse( """{"hostname":"government-gateway-admin", "reason": "Some other reason"}""")
   lazy val subscribeFailurePendingDeregResponse: JsValue = Json.parse( """{"reason": "You cannot submit new application whilst previous one is Under Appeal/Review or being Deregistered"}""")
   lazy val subscribeSuccessResponseJson: JsValue = Json.toJson(subscribeSuccessResponse)
@@ -105,11 +105,11 @@ class AWRSConnectorISpec extends IntegrationSpec with Injecting with Matchers {
       verifySubmitData()
     }
 
-    "return status as BAD_REQUEST and throw DESValidationException, for unsuccessful subscription" in {
-      stubbedPost("/awrs/send-data", BAD_REQUEST, subscribeFailureDesValResponse.toString())
+    "return status as BAD_REQUEST and throw HIPValidationException, for unsuccessful subscription" in {
+      stubbedPost("/awrs/send-data", BAD_REQUEST, subscribeFailureHipValResponse.toString())
       val result = connector.submitAWRSData(api4SOPJson)
 
-      val thrown = the[DESValidationException] thrownBy await(result)
+      val thrown = the[HIPValidationException] thrownBy await(result)
       thrown.getMessage mustBe "Validation against schema failed"
       verifySubmitData()
     }
@@ -248,10 +248,10 @@ class AWRSConnectorISpec extends IntegrationSpec with Injecting with Matchers {
       verifyUpdateData()
     }
 
-    "return DESValidationException when backend returns BAD_REQUEST, for subscription which failed DES validation" in {
-      stubbedPut("/awrs/update/0123456", BAD_REQUEST, subscribeFailureDesValResponse.toString())
+    "return HIPValidationException when backend returns BAD_REQUEST, for subscription which failed HIP validation" in {
+      stubbedPut("/awrs/update/0123456", BAD_REQUEST, subscribeFailureHipValResponse.toString())
       val result = connector.updateAWRSData(api6LTDJson, retrievalsWithAwrsEnrolment)
-      val thrown = the[DESValidationException] thrownBy await(result)
+      val thrown = the[HIPValidationException] thrownBy await(result)
       thrown.getMessage mustBe "Validation against schema failed"
       verifyUpdateData()
     }

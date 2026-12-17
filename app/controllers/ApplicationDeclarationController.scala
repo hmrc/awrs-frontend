@@ -1,5 +1,5 @@
 /*
- * Copyright 2023 HM Revenue & Customs
+ * Copyright 2026 HM Revenue & Customs
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -84,7 +84,7 @@ class ApplicationDeclarationController @Inject()(enrolService: EnrolService,
         } yield Redirect(controllers.routes.ConfirmationController.showApplicationUpdateConfirmation()).addAwrsRefToSession(successResponse.etmpFormBundleNumber)
       }.recover {
         case _: ResubmissionException => InternalServerError(applicationConfig.templateError(request.messages("awrs.application_resubmission_error.title"), request.messages("awrs.application_resubmission_error.heading"), request.messages("awrs.application_resubmission_error.message")))
-        case _: DESValidationException => InternalServerError(applicationConfig.templateError(request.messages("awrs.application_des_validation.title"), request.messages("awrs.application_des_validation.heading"), request.messages("awrs.application_des_validation.message")))
+        case _: HIPValidationException => InternalServerError(applicationConfig.templateError(request.messages("awrs.application_des_validation.title"), request.messages("awrs.application_des_validation.heading"), request.messages("awrs.application_des_validation.message")))
         case error =>
           warn("Exception encountered in Application Declaration Controller :\n" + error.getStackTrace.mkString("\n"))
           throw error
@@ -127,7 +127,7 @@ class ApplicationDeclarationController @Inject()(enrolService: EnrolService,
             }
 
           }.recover {
-            case _: DESValidationException => InternalServerError(applicationConfig.templateError(request.messages("awrs.application_des_validation.title"), request.messages("awrs.application_des_validation.heading"), request.messages("awrs.application_des_validation.message")))
+            case _: HIPValidationException => InternalServerError(applicationConfig.templateError(request.messages("awrs.application_des_validation.title"), request.messages("awrs.application_des_validation.heading"), request.messages("awrs.application_des_validation.message")))
             case _: DuplicateSubscriptionException => Conflict(applicationConfig.templateError(request.messages("awrs.application_duplicate_request.title"), request.messages("awrs.application_duplicate_request.heading"), request.messages("awrs.application_duplicate_request.message")))
             case _: PendingDeregistrationException => InternalServerError(applicationConfig.templateError(request.messages("awrs.application_pending_deregistration.title"), request.messages("awrs.application_pending_deregistration.heading"), request.messages("awrs.application_pending_deregistration.message")))
             case _: GovernmentGatewayException => InternalServerError(applicationConfig.templateError(request.messages("awrs.application_government_gateway_error.title"), request.messages("awrs.application_government_gateway_error.heading"), request.messages("awrs.application_government_gateway_error.message")))
